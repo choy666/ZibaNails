@@ -1,4 +1,4 @@
-import { requireAuth } from '@/lib/actions/auth'
+import { requireAdmin } from '@/lib/actions/auth'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 
 export default async function Layout({
@@ -6,7 +6,7 @@ export default async function Layout({
 }: {
   children: React.ReactNode
 }) {
-  await requireAuth()
+  await requireAdmin()
 
   return <AdminLayout>{children}</AdminLayout>
 }

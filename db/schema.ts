@@ -61,12 +61,24 @@ export const customers = pgTable('customers', {
   createdAt: timestamp('created_at').defaultNow(),
 })
 
+export const users = pgTable('users', {
+  id: serial('id').primaryKey(),
+  email: varchar('email', { length: 100 }).notNull().unique(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  name: varchar('name', { length: 100 }).notNull(),
+  isAdmin: boolean('is_admin').default(false),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+})
+
 export type BusinessConfig = typeof businessConfig.$inferSelect
 export type Service = typeof services.$inferSelect
 export type Appointment = typeof appointments.$inferSelect
 export type Customer = typeof customers.$inferSelect
+export type User = typeof users.$inferSelect
 
 export type NewBusinessConfig = typeof businessConfig.$inferInsert
 export type NewService = typeof services.$inferInsert
 export type NewAppointment = typeof appointments.$inferInsert
 export type NewCustomer = typeof customers.$inferInsert
+export type NewUser = typeof users.$inferInsert

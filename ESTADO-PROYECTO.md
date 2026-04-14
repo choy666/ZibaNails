@@ -56,7 +56,8 @@ Ziba Nails es un sistema de gestión de turnos para estudio de uñas y pestañas
 - ✅ `Toast.tsx` - Notificaciones
 
 **Layout (`components/layout/`):**
-- ✅ `Header.tsx` - Navegación con logo
+- ✅ `Header.tsx` - Navegación con logo (Server Component con auth)
+- ✅ `MobileMenu.tsx` - Menú hamburguesa móvil con auth
 - ✅ `Footer.tsx` - Contacto y redes
 
 **Panel Admin (`components/admin/`):**
@@ -202,6 +203,7 @@ NEXT_PUBLIC_INSTAGRAM_HANDLE="ziba.nails"
    - Testing en dispositivos móviles
 
 2. **Optimizaciones UX**
+   - ✅ Link de acceso/inicio de sesión en navbar (adaptativo según rol)
    - Estados de carga (skeletons)
    - Toast notifications
    - Transiciones suaves

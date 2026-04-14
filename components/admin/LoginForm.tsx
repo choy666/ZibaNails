@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Loader2, AlertCircle } from 'lucide-react'
+import Link from 'next/link'
 
 export function LoginForm() {
   const router = useRouter()
@@ -23,7 +24,12 @@ export function LoginForm() {
       setError(result.error)
       setIsLoading(false)
     } else {
-      router.push('/admin/dashboard')
+      // Redirigir según el rol
+      if (result.isAdmin) {
+        router.push('/admin/dashboard')
+      } else {
+        router.push('/turno')
+      }
     }
   }
 
@@ -68,6 +74,13 @@ export function LoginForm() {
               'Iniciar sesión'
             )}
           </Button>
+
+          <p className="text-center text-sm text-gray-600 pt-2">
+            ¿No tienes cuenta?{' '}
+            <Link href="/registro" className="text-pink-600 hover:underline">
+              Regístrate aquí
+            </Link>
+          </p>
         </form>
       </CardContent>
     </Card>

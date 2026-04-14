@@ -5,11 +5,7 @@ export default defineConfig({
   out: './drizzle',
   driver: 'pg',
   dbCredentials: {
-    host: process.env.PGHOST!,
-    user: process.env.PGUSER!,
-    password: process.env.PGPASSWORD!,
-    database: process.env.PGDATABASE!,
-    ssl: true,
+    connectionString: process.env.DATABASE_URL!,
   },
   verbose: true,
   strict: true,

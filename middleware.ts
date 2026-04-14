@@ -22,6 +22,11 @@ export async function middleware(request: NextRequest) {
       return response
     }
 
+    // Verificar que sea admin para rutas /admin
+    if (!payload.isAdmin) {
+      return NextResponse.redirect(new URL('/turno', request.url))
+    }
+
     return NextResponse.next()
   }
 

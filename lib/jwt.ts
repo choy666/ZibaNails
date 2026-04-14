@@ -6,8 +6,8 @@ const JWT_SECRET = new TextEncoder().encode(
 
 const JWT_EXPIRES_HOURS = parseInt(process.env.JWT_EXPIRES_HOURS || '24', 10)
 
-export async function createToken(email: string): Promise<string> {
-  return new SignJWT({ email })
+export async function createToken(email: string, isAdmin: boolean = false): Promise<string> {
+  return new SignJWT({ email, isAdmin })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(`${JWT_EXPIRES_HOURS}h`)
@@ -16,10 +16,13 @@ export async function createToken(email: string): Promise<string> {
 
 export async function verifyToken(
   token: string
-): Promise<{ email: string } | null> {
+): Promise<{ email: string; isAdmin: boolean } | null> {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET)
-    return { email: payload.email as string }
+    return {
+      email: payload.email as string,
+      isAdmin: payload.isAdmin as boolean,
+    }
   } catch {
     return null
   }
