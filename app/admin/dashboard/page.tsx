@@ -1,7 +1,7 @@
 import { DashboardStats } from '@/components/admin/DashboardStats'
 import { AppointmentsList } from '@/components/admin/AppointmentsList'
 import { getAppointments } from '@/lib/actions/appointments'
-import { format, startOfDay, endOfDay, addDays } from 'date-fns'
+import { startOfDay, endOfDay, addDays, startOfWeek, endOfWeek } from 'date-fns'
 
 // Forzar renderizado dinámico - evita SSG y errores de DB durante build
 export const dynamic = 'force-dynamic'
@@ -13,11 +13,23 @@ export default async function DashboardPage() {
   const todayEnd = endOfDay(today)
   const weekEnd = endOfDay(addDays(today, 7))
 
-  const [todayAppointments, weekAppointments, pendingAppointments] = await Promise.all([
+  // Obtener turnos por estado
+  const [
+    todayAppointments,
+    weekAppointments,
+    pendingAppointments,
+    confirmedAppointments,
+  ] = await Promise.all([
     getAppointments({ from: todayStart, to: todayEnd }),
     getAppointments({ from: todayStart, to: weekEnd }),
     getAppointments({ status: 'pendiente' }),
+    getAppointments({ status: 'confirmado' }),
   ])
+
+  // Calcular ingresos estimados de turnos confirmados de hoy
+  const estimatedRevenue = todayAppointments
+    .filter((a) => a.appointment.status === 'confirmado' && a.service)
+    .reduce((sum, a) => sum + (a.service?.price || 0), 0)
 
   return (
     <div className="space-y-8">
@@ -30,6 +42,8 @@ export default async function DashboardPage() {
         todayCount={todayAppointments.length}
         weekCount={weekAppointments.length}
         pendingCount={pendingAppointments.length}
+        confirmedCount={confirmedAppointments.length}
+        estimatedRevenue={estimatedRevenue}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -39,7 +53,7 @@ export default async function DashboardPage() {
         </div>
 
         <div>
-          <h2 className="font-display text-xl text-dark mb-4">Pendientes de aprobación</h2>
+          <h2 className="font-display text-xl text-dark mb-4">Pendientes de confirmación</h2>
           <AppointmentsList appointments={pendingAppointments.slice(0, 5)} />
         </div>
       </div>

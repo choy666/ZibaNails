@@ -45,10 +45,10 @@ export function LoginForm() {
           )}
 
           <Input
-            label="Email"
+            label="Usuario"
             name="email"
-            type="email"
-            placeholder="admin@zibanails.com"
+            type="text"
+            placeholder="adminziba"
             required
           />
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Instagram, User } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Logo } from '@/components/ui/Logo'
 import { getWhatsAppNumber, getInstagramHandle } from '@/lib/whatsapp'
 import { checkAuth, checkIsAdmin } from '@/lib/actions/auth'
 import { MobileMenu } from './MobileMenu'
@@ -35,11 +36,7 @@ export async function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="font-display text-2xl text-gradient font-semibold">
-              Ziba Nails
-            </span>
-          </Link>
+          <Logo variant={isAdmin ? 'admin' : 'public'} />
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">

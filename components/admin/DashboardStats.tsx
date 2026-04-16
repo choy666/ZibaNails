@@ -1,13 +1,21 @@
 import { Card, CardContent } from '@/components/ui/Card'
-import { Calendar, Clock, AlertCircle } from 'lucide-react'
+import { Calendar, Clock, AlertCircle, CheckCircle2, Wallet } from 'lucide-react'
 
 interface DashboardStatsProps {
   todayCount: number
   weekCount: number
   pendingCount: number
+  confirmedCount?: number
+  estimatedRevenue?: number
 }
 
-export function DashboardStats({ todayCount, weekCount, pendingCount }: DashboardStatsProps) {
+export function DashboardStats({
+  todayCount,
+  weekCount,
+  pendingCount,
+  confirmedCount = 0,
+  estimatedRevenue = 0,
+}: DashboardStatsProps) {
   const stats = [
     {
       label: 'Turnos hoy',
@@ -29,6 +37,20 @@ export function DashboardStats({ todayCount, weekCount, pendingCount }: Dashboar
       icon: AlertCircle,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-50',
+    },
+    {
+      label: 'Confirmados',
+      value: confirmedCount,
+      icon: CheckCircle2,
+      color: 'text-green-600',
+      bgColor: 'bg-green-50',
+    },
+    {
+      label: 'Ingresos est.',
+      value: `$${estimatedRevenue.toLocaleString('es-AR')}`,
+      icon: Wallet,
+      color: 'text-pink-600',
+      bgColor: 'bg-pink-50',
     },
   ]
 

@@ -36,8 +36,10 @@ export function AppointmentFilters() {
           >
             <option value="">Todos</option>
             <option value="pendiente">Pendiente</option>
-            <option value="aprobado">Aprobado</option>
-            <option value="rechazado">Rechazado</option>
+            <option value="confirmado">Confirmado</option>
+            <option value="completado">Completado</option>
+            <option value="no_asistio">No asistió</option>
+            <option value="cancelado">Cancelado</option>
           </select>
         </div>
 

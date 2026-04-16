@@ -69,7 +69,7 @@ export async function login(formData: FormData) {
 
 export async function logout() {
   cookies().delete('auth-token')
-  redirect('/admin/login')
+  return redirect('/admin/login')
 }
 
 export async function register(formData: FormData) {

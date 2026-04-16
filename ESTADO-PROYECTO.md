@@ -1,8 +1,8 @@
 # Estado Actual del Proyecto - Ziba Nails
 
 **Fecha de documentación:** Abril 2026  
-**Versión del proyecto:** 0.1.0  
-**Estado general:** Estructura base completa, en fase de desarrollo de features
+**Versión del proyecto:** 0.2.0  
+**Estado general:** Sistema production-ready con hardening completo
 
 ---
 
@@ -27,9 +27,18 @@ Ziba Nails es un sistema de gestión de turnos para estudio de uñas y pestañas
 
 **Campos clave implementados:**
 - `workSchedule` (JSONB) para horarios por día de semana
-- `startAt`/`endAt` timestamps para manejo de rangos de tiempo
-- `status` (pendiente/aprobado/rechazado) para workflow de aprobación
+- `startAt`/`endAt` timestamps para manejo preciso de rangos de tiempo
+- `status` (pendiente/confirmado/cancelado/completado/no_asistio) - workflow avanzado
+- `customerId` - relación con tabla customers (CRM)
 - `whatsappSent` y `depositPaid` para tracking de operaciones
+- Timestamps de auditoría: `confirmedAt`, `cancelledAt`, `completedAt`
+- Notas internas: `notes`, `cancellationReason`
+
+**Nuevas tablas:**
+| Tabla | Descripción | Estado |
+|-------|-------------|--------|
+| `blocked_slots` | Bloqueo manual de días/horarios | ✅ Production-ready |
+| `appointment_history` | Auditoría de cambios de estado | ✅ Production-ready |
 
 ### Frontend Components
 
@@ -61,7 +70,14 @@ Ziba Nails es un sistema de gestión de turnos para estudio de uñas y pestañas
 - ✅ `Footer.tsx` - Contacto y redes
 
 **Panel Admin (`components/admin/`):**
-- ✅ Componentes para dashboard, lista de turnos, formularios de servicios
+- ✅ `AppointmentsList.tsx` - Lista con acciones rápidas por estado
+- ✅ `AppointmentFilters.tsx` - Filtros con nuevos estados
+- ✅ `DashboardStats.tsx` - Métricas extendidas (confirmados, ingresos est.)
+- ✅ `LoginForm.tsx` - Formulario de login completo
+- ✅ `BusinessConfigForm.tsx` - Configuración del negocio
+- ✅ `ServicesTable.tsx` + `ServiceForm.tsx` - CRUD servicios
+- ✅ Acciones contextuales según estado del turno
+- ✅ Indicadores visuales: WhatsApp enviado, seña pagada, cliente recurrente
 
 ### Backend (Server Actions)
 
@@ -69,19 +85,50 @@ Ziba Nails es un sistema de gestión de turnos para estudio de uñas y pestañas
 
 | Archivo | Funcionalidad | Estado |
 |---------|---------------|--------|
-| `appointments.ts` | CRUD de turnos, verificación de disponibilidad | ✅ Implementado |
+| `appointments.ts` | CRUD con hardening anti-race-condition | ✅ Production-ready |
+| `appointment-transitions.ts` | Máquina de estados avanzada | ✅ Production-ready |
+| `availability.ts` | Cálculo real de slots disponibles | ✅ Production-ready |
+| `blocked-slots.ts` | Gestión de bloqueos manuales | ✅ Production-ready |
 | `services.ts` | CRUD de servicios | ✅ Implementado |
 | `config.ts` | Gestión de configuración del negocio | ✅ Implementado |
 | `auth.ts` | Login/logout con JWT | ✅ Implementado |
 
-**Autenticación (`lib/auth.ts`):**
+**Lógica de negocio (`lib/`):**
+| Archivo | Funcionalidad | Estado |
+|---------|---------------|--------|
+| `availability.ts` | Cálculo de disponibilidad real | ✅ Production-ready |
+| `business-hours.ts` | Validación de horarios de atención | ✅ Production-ready |
+| `transitions.ts` | Máquina de estados + mensajes WhatsApp | ✅ Production-ready |
+| `errors.ts` | Manejo de errores estandarizado | ✅ Production-ready |
+| `whatsapp.ts` | Generación de links wa.me | ✅ Implementado |
+
+**Tipos (`types/`):**
+| Archivo | Descripción | Estado |
+|---------|-------------|--------|
+| `api.ts` | Respuestas API estandarizadas | ✅ Production-ready |
+
+**Autenticación (`lib/auth.ts` + `middleware.ts`):**
 - ✅ Hash de contraseñas con bcrypt
-- ✅ Generación de JWT con expiración (24h)
+- ✅ Generación de JWT con expiración (24h) usando jose
 - ✅ Verificación de tokens
-- ✅ Middleware de protección de rutas (`middleware.ts`)
+- ✅ **Middleware de protección de rutas (`middleware.ts`)** - **FIXED:** Eliminado redirect loop en `/admin/login`
+  - Excluye rutas públicas: `/admin/login`, `/_next/*`, `/favicon.ico`
+  - Redirige usuarios autenticados de `/admin/login` a `/admin/dashboard`
+  - Protección JWT en todas las rutas `/admin/*` excepto login
+  - **FIXED:** Redirección consistente para no-admins a `/admin/login`
+- ✅ Admin fijo (adminziba/adminziba2045) + soporte usuarios DB
+- ✅ **Componente Logo** (`components/ui/Logo.tsx`) - SVG inline con branding Ziba Nails
+  - Variantes: `public` (naviga a `/`) y `admin` (naviga a `/admin/dashboard`)
+  - Diseño beauty premium con gradiente rosa (#E75480 → #F78FB3)
+  - Animación hover sutil (scale 105%)
+  - Integrado en `Header.tsx` y `MobileMenu.tsx`
 
 **Validaciones (`lib/validations/`):**
-- ✅ Schemas Zod para turnos, servicios, autenticación
+| Archivo | Validaciones | Estado |
+|---------|--------------|--------|
+| `appointment.ts` | Estados: pendiente, confirmado, cancelado, completado, no_asistio | ✅ Production-ready |
+| `blocked-slot.ts` | Bloqueos de horarios con validaciones | ✅ Production-ready |
+| `user.ts` | Login y registro | ✅ Implementado |
 
 **Integraciones (`lib/whatsapp.ts`):**
 - ✅ Generación de links wa.me dinámicos
@@ -185,38 +232,48 @@ NEXT_PUBLIC_INSTAGRAM_HANDLE="ziba.nails"
    - Login funcional
    - Estructura de páginas completa
 
-6. **Server Actions**
-   - CRUD completo para turnos
+6. **Server Actions Production-Ready**
+   - CRUD completo para turnos con transacciones seguras
+   - Verificación anti-overlap (protección contra double-booking)
+   - Validación de horarios de negocio en backend
+   - Sistema de estados avanzado (máquina de estados)
+   - Auto-link de clientes por teléfono
    - CRUD completo para servicios
    - Gestión de configuración
-   - Verificación de disponibilidad (anti-solapamiento)
+   - Cálculo real de disponibilidad
 
 7. **Integración WhatsApp**
    - Generador de links dinámicos
-   - Mensajes personalizados
+   - Mensajes personalizados por estado
+   - Tracking de mensajes enviados (`whatsappSent`)
+
+8. **Sistema Production-Ready**
+   - Manejo de errores estandarizado (`ApiResponse<T>`)
+   - Validaciones Zod robustas en backend
+   - Protección contra race conditions
+   - Auditoría de cambios de estado
+   - Bloqueo manual de horarios
 
 ### 🚧 En Progreso / Pendiente
 
-1. **Testing de flujos completos**
-   - Validar flujo: solicitud → panel → aprobación → WhatsApp
-   - Pruebas de solapamiento de turnos
+1. **Features adicionales (roadmap futuro)**
+   - Calendario visual tipo Google Calendar (vista semanal/diaria)
+   - Recordatorios automáticos (cron jobs)
+   - Página de CRM clientes (`/admin/clientes`)
+   - Integración de pagos online (MercadoPago)
+   - Persistencia wizard en localStorage
+   - Sistema de Toast notifications global
+
+2. **Deploy**
+   - ✅ Build de Next.js exitoso
+   - ✅ Variables de entorno configuradas
+   - ✅ Script de migraciones SQL creado (`scripts/migrations.sql`)
+   - 🚧 Ejecutar migraciones en DB de producción (manual)
+   - 🚧 Configuración Vercel pendiente
+
+3. **Testing final**
+   - Pruebas end-to-end de flujo completo
    - Testing en dispositivos móviles
-
-2. **Optimizaciones UX**
-   - ✅ Link de acceso/inicio de sesión en navbar (adaptativo según rol)
-   - Estados de carga (skeletons)
-   - Toast notifications
-   - Transiciones suaves
-
-3. **Deploy**
-   - Configuración Vercel
-   - Variables de entorno en producción
-   - Base de datos de producción
-
-4. **Post-deploy**
-   - Carga inicial de servicios
-   - Configuración inicial del negocio
-   - Pruebas end-to-end
 
 ---
 
@@ -242,11 +299,16 @@ NEXT_PUBLIC_INSTAGRAM_HANDLE="ziba.nails"
 
 ## Notas Técnicas
 
-- **Validación robusta:** Todos los inputs críticos usan Zod en el backend
+- **Validación robusta:** Todos los inputs críticos usan Zod en el backend con manejo de errores estandarizado
 - **Modelo de turnos:** Implementado con `startAt`/`endAt` para manejo preciso de rangos
-- **Autenticación segura:** Passwords hasheados con bcrypt, JWT con expiración de 24h
+- **Protección anti-overlap:** Verificación de disponibilidad antes de crear turno (race-condition safe)
+- **Validación horarios:** Turnos fuera de horario de atención son rechazados en backend
+- **Máquina de estados:** Transiciones controladas (pendiente → confirmado → completado/cancelado/no_asistio)
+- **Autenticación segura:** Passwords hasheados con bcrypt, JWT con expiración de 24h usando jose
+- **Auto-link clientes:** Creación automática de clientes por teléfono con contador de visitas
 - **Diseño responsive:** Mobile-first con Tailwind CSS
-- **Base de datos:** PostgreSQL en Neon con Drizzle ORM
+- **Base de datos:** PostgreSQL en Neon con Drizzle ORM, transacciones seguras
+- **API estandarizada:** Todas las Server Actions retornan `ApiResponse<T>` con `{ success, data?, error?, code? }`
 
 ---
 

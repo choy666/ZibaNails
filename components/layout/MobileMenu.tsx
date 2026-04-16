@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Menu, X, Phone, User } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Logo } from '@/components/ui/Logo'
 
 interface MobileMenuProps {
   whatsappNumber: string | null
@@ -54,6 +55,10 @@ export function MobileMenu({
       {isMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-100">
           <div className="px-4 py-4 space-y-4">
+            {/* Logo en menú móvil */}
+            <div className="pb-2 border-b border-gray-100">
+              <Logo variant={isAdmin ? 'admin' : 'public'} />
+            </div>
             {navLinks.map((link) => (
               <Link
                 key={link.href}

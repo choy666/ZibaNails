@@ -1,5 +1,22 @@
 import { z } from 'zod'
 
+// Estados válidos de turnos (nuevos estados production-ready)
+export const appointmentStatusEnum = z.enum([
+  'pendiente',
+  'confirmado',    // reemplaza 'aprobado'
+  'cancelado',     // reemplaza 'rechazado' parcialmente
+  'completado',
+  'no_asistio',
+])
+
+export type AppointmentStatus = z.infer<typeof appointmentStatusEnum>
+
+// Estados que permiten que otro turno ocupe el mismo horario
+export const terminalStatuses: AppointmentStatus[] = ['cancelado', 'completado', 'no_asistio']
+
+// Estados activos (ocupan tiempo en el calendario)
+export const activeStatuses: AppointmentStatus[] = ['pendiente', 'confirmado']
+
 export const createAppointmentSchema = z.object({
   serviceId: z.number().positive('Servicio requerido'),
   customerName: z
@@ -9,20 +26,36 @@ export const createAppointmentSchema = z.object({
   customerPhone: z
     .string()
     .regex(/^\+?[\d\s-]{8,20}$/, 'Teléfono inválido')
-    .transform((v) => v.replace(/\s/g, '')),
+    .transform((v) => v.replace(/\s/g, '').replace(/-/g, '')),
   customerNotes: z.string().max(500).optional(),
   startAt: z
     .string()
-    .datetime()
-    .refine((d) => new Date(d) > new Date(), 'Fecha debe ser futura'),
+    .datetime({ message: 'Fecha inválida' })
+    .refine((d) => new Date(d) > new Date(), 'La fecha debe ser futura'),
 })
 
+// Schema para actualización básica (status, flags)
 export const updateAppointmentSchema = z.object({
   id: z.number().positive(),
-  status: z.enum(['pendiente', 'aprobado', 'rechazado']),
-  rejectionReason: z.string().max(500).optional(),
+  status: appointmentStatusEnum.optional(),
   whatsappSent: z.boolean().optional(),
   depositPaid: z.boolean().optional(),
+  notes: z.string().max(1000).optional(),
+})
+
+// Schema para transición de estado con validación de negocio
+export const transitionStatusSchema = z.object({
+  id: z.number().positive(),
+  newStatus: appointmentStatusEnum,
+  reason: z.string().max(500).optional(), // Requerido para cancelaciones
+  notifyCustomer: z.boolean().default(true),
+})
+
+// Schema para cancelación (requiere motivo)
+export const cancelAppointmentSchema = z.object({
+  id: z.number().positive(),
+  cancellationReason: z.string().min(1, 'Debes indicar el motivo de cancelación').max(500),
+  notifyCustomer: z.boolean().default(true),
 })
 
 export const loginSchema = z.object({
@@ -61,6 +94,8 @@ export const businessConfigSchema = z.object({
 
 export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>
 export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>
+export type TransitionStatusInput = z.infer<typeof transitionStatusSchema>
+export type CancelAppointmentInput = z.infer<typeof cancelAppointmentSchema>
 export type LoginInput = z.infer<typeof loginSchema>
 export type ServiceInput = z.infer<typeof serviceSchema>
 export type BusinessConfigInput = z.infer<typeof businessConfigSchema>
